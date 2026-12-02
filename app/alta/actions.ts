@@ -22,6 +22,7 @@ export async function crearNegocio(f: FormData) {
     id: user.id,
     nombre: t(f, "nombre"),
     telefono: t(f, "telefono") || null,
+    email: user.email ?? null,
     roles: [tipo],
   });
   if (e1) fallar("No pudimos guardar tu perfil. Probá de nuevo.");

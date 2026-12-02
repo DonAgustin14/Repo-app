@@ -2,6 +2,7 @@ import Link from "next/link";
 import { requerirNegocio } from "@/lib/sesion";
 import { Encabezado, Pagina } from "@/components/Encabezado";
 import { Salir } from "@/components/Pie";
+import { PedidosEnCurso } from "@/components/Pedidos";
 import { faltan, fecha, pesos } from "@/lib/datos";
 
 const ESTADOS: Record<string, string> = {
@@ -30,6 +31,7 @@ export default async function Inicio() {
             <h1 className="text-[28px] font-extrabold leading-tight">¿Qué necesitás reponer?</h1>
           </div>
           <Link href="/demandas/nueva" className="btn-acento no-underline">Publicar demanda</Link>
+          <PedidosEnCurso supabase={supabase} negocioId={negocio.id} />
 
           <section className="flex flex-col gap-3">
             <h2 className="seccion">Tus demandas</h2>
@@ -82,6 +84,8 @@ export default async function Inicio() {
             {catIds.length || barrios.length ? "De tus rubros y los barrios donde entregás." : "Sumá rubros y barrios para ver solo lo que te sirve."}
           </p>
         </div>
+
+        <PedidosEnCurso supabase={supabase} negocioId={negocio.id} />
 
         <section className="flex flex-col gap-3">
           {!demandas?.length && <p className="tarjeta text-[15px] text-piedra">No hay demandas abiertas para tus rubros y barrios en este momento. Te avisamos cuando entre una.</p>}
