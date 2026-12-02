@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { requerirNegocio } from "@/lib/sesion";
 import { CRITERIOS_AL_CLIENTE, CRITERIOS_AL_PROVEEDOR } from "@/lib/criterios";
+import { enviarCorreo, urlApp } from "@/lib/avisos";
 
 export async function enviarMensaje(orderId: string, f: FormData) {
   const { supabase, user } = await requerirNegocio();
@@ -52,6 +53,22 @@ export async function calificar(orderId: string, f: FormData) {
     comentario: String(f.get("comentario") ?? "").trim() || null,
   });
   if (error) return volver(error.code === "23505" ? "Ya calificaste este pedido." : "No pudimos guardar la calificación. Probá de nuevo.");
+
+  // Si la otra parte ya había calificado, se publican las dos: avisamos a cada uno con cuánto lo calificaron.
+  const otro = soyComprador ? o.proveedor_id : o.comprador_id;
+  const { data: suya } = await supabase.from("reviews").select("promedio").eq("order_id", orderId).eq("autor_business_id", otro).maybeSingle();
+  if (suya) {
+    const { data: partes } = await supabase.rpc("contacto_pedido", { p_order: orderId });
+    const yo = partes?.find((p: { rol: string }) => p.rol === (soyComprador ? "comprador" : "proveedor"));
+    const ella = partes?.find((p: { rol: string }) => p.rol === (soyComprador ? "proveedor" : "comprador"));
+    const url = `${urlApp()}/cuenta#reputacion`;
+    const texto = (quien: string, nota: number) =>
+      `${quien} te calificó con ${nota.toFixed(1)} de 5 por el pedido que hicieron en repo.\n\nMirá el detalle y tu reputación: ${url}\n\nrepo. · Reponé sin vueltas.`;
+    await Promise.all([
+      enviarCorreo({ para: yo?.email, asunto: `Te calificaron con ${Number(suya.promedio).toFixed(1)}`, texto: texto(ella?.negocio ?? "La otra parte", Number(suya.promedio)) }),
+      enviarCorreo({ para: ella?.email, asunto: `Te calificaron con ${promedio.toFixed(1)}`, texto: texto(yo?.negocio ?? "La otra parte", promedio) }),
+    ]);
+  }
   revalidatePath(`/pedidos/${orderId}`);
   redirect(`/pedidos/${orderId}?calificado=1#calificar`);
 }

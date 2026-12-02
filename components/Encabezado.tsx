@@ -18,6 +18,9 @@ export function Encabezado({ titulo, volver, sub }: { titulo?: string; volver?: 
             {sub && <span className="truncate text-[13px] text-[#C9D6CF]">{sub}</span>}
           </div>
         )}
+        <Link href="/cuenta" aria-label="Mi cuenta" className="ml-auto flex h-11 w-11 shrink-0 items-center justify-center text-white">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4" /><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6" /></svg>
+        </Link>
       </div>
     </header>
   );

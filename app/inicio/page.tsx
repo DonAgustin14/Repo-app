@@ -3,6 +3,7 @@ import { requerirNegocio } from "@/lib/sesion";
 import { Encabezado, Pagina } from "@/components/Encabezado";
 import { Salir } from "@/components/Pie";
 import { PedidosEnCurso } from "@/components/Pedidos";
+import { AvisoCalificacion } from "@/components/AvisoCalificacion";
 import { faltan, fecha, pesos } from "@/lib/datos";
 
 const ESTADOS: Record<string, string> = {
@@ -31,6 +32,7 @@ export default async function Inicio() {
             <h1 className="text-[28px] font-extrabold leading-tight">¿Qué necesitás reponer?</h1>
           </div>
           <Link href="/demandas/nueva" className="btn-acento no-underline">Publicar demanda</Link>
+          <AvisoCalificacion supabase={supabase} negocioId={negocio.id} />
           <PedidosEnCurso supabase={supabase} negocioId={negocio.id} />
 
           <section className="flex flex-col gap-3">
@@ -85,7 +87,8 @@ export default async function Inicio() {
           </p>
         </div>
 
-        <PedidosEnCurso supabase={supabase} negocioId={negocio.id} />
+        <AvisoCalificacion supabase={supabase} negocioId={negocio.id} />
+          <PedidosEnCurso supabase={supabase} negocioId={negocio.id} />
 
         <section className="flex flex-col gap-3">
           {!demandas?.length && <p className="tarjeta text-[15px] text-piedra">No hay demandas abiertas para tus rubros y barrios en este momento. Te avisamos cuando entre una.</p>}
