@@ -4,7 +4,8 @@ import { Encabezado, Pagina, Aviso } from "@/components/Encabezado";
 import { Enviar } from "@/components/Enviar";
 import { fecha, pesos } from "@/lib/datos";
 import { linkWhatsApp } from "@/lib/avisos";
-import { calificar, enviarMensaje, marcarRecibido } from "./actions";
+import { calificar, marcarRecibido } from "./actions";
+import { Chat } from "@/components/Chat";
 import { Chips } from "@/components/Chips";
 import { CRITERIOS_AL_CLIENTE, CRITERIOS_AL_PROVEEDOR, ETIQUETAS } from "@/lib/criterios";
 
@@ -127,28 +128,7 @@ export default async function Pedido({ params, searchParams }: { params: { id: s
           </section>
         )}
 
-        <section id="chat" className="flex flex-col gap-3">
-          <h2 className="seccion">Mensajes del pedido</h2>
-          {!mensajes?.length && <p className="text-sm text-piedra">Todavía no hay mensajes. Usá este chat para coordinar día y hora de entrega.</p>}
-          <ul className="flex flex-col gap-2">
-            {mensajes?.map((m) => {
-              const mio = m.autor_id === user.id;
-              return (
-                <li key={m.id} className={`max-w-[85%] rounded-md px-3.5 py-2.5 text-[15px] ${mio ? "self-end bg-despensa text-white" : "self-start border border-arena bg-white"}`}>
-                  <p>{m.texto}</p>
-                  <p className={`mt-1 text-[11px] ${mio ? "text-[#C9D6CF]" : "text-piedra"}`}>
-                    {new Date(m.created_at).toLocaleString("es-AR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })}
-                  </p>
-                </li>
-              );
-            })}
-          </ul>
-          <form action={enviarMensaje.bind(null, o.id)} className="flex gap-2">
-            <label htmlFor="texto" className="sr-only">Mensaje</label>
-            <input id="texto" name="texto" required className="campo" placeholder="Escribí un mensaje" autoComplete="off" />
-            <div className="w-28 shrink-0"><Enviar>Enviar</Enviar></div>
-          </form>
-        </section>
+        <Chat orderId={o.id} userId={user.id} iniciales={mensajes ?? []} />
 
         {soyComprador && !entregado && (
           <form action={marcarRecibido.bind(null, o.id)} className="flex flex-col gap-2 border-t border-arena pt-5">
