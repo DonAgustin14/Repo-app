@@ -1,0 +1,25 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body { @apply bg-harina text-carbon font-sans antialiased; }
+  a { @apply text-hoja; }
+}
+
+@layer components {
+  .btn { @apply inline-flex min-h-[48px] w-full items-center justify-center rounded-sm px-4 text-base font-bold transition; }
+  .btn-principal { @apply btn bg-despensa text-white hover:bg-hoja; }
+  .btn-acento { @apply btn bg-azafran text-carbon hover:brightness-95; }
+  .btn-borde { @apply btn border border-despensa bg-white text-despensa hover:bg-menta; }
+  .campo { @apply block w-full min-h-[48px] rounded-sm border border-borde bg-white px-3.5 text-[15px] text-carbon placeholder:text-piedra focus:border-despensa focus:outline-none focus:ring-2 focus:ring-despensa/20; }
+  .etiqueta { @apply mb-1.5 block text-[13px] font-bold text-carbon; }
+  .tarjeta { @apply rounded-md border border-arena bg-white p-4; }
+  .seccion { @apply text-[17px] font-bold text-carbon; }
+  .ayuda { @apply mt-1.5 text-xs text-piedra; }
+  .num { @apply font-mono tabular-nums; }
+  .chip { @apply inline-flex min-h-[44px] cursor-pointer items-center rounded-full border border-borde bg-white px-4 text-sm text-carbon; }
+  .chip-input:checked + .chip { @apply border-despensa bg-despensa font-bold text-white; }
+  .chip-input:focus-visible + .chip { @apply ring-2 ring-despensa/40; }
+  .sello { @apply inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-bold; }
+}
