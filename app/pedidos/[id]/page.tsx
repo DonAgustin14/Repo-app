@@ -4,7 +4,9 @@ import { Encabezado, Pagina, Aviso } from "@/components/Encabezado";
 import { Enviar } from "@/components/Enviar";
 import { fecha, pesos } from "@/lib/datos";
 import { linkWhatsApp } from "@/lib/avisos";
-import { enviarMensaje, marcarRecibido } from "./actions";
+import { calificar, enviarMensaje, marcarRecibido } from "./actions";
+import { Chips } from "@/components/Chips";
+import { CRITERIOS_AL_CLIENTE, CRITERIOS_AL_PROVEEDOR, ETIQUETAS } from "@/lib/criterios";
 
 type Detalle = {
   producto?: string; ofrecido?: string; cantidad?: number; unidad?: string; precio_unitario?: number;
@@ -19,10 +21,13 @@ export default async function Pedido({ params, searchParams }: { params: { id: s
   const { data: o } = await supabase.from("orders").select("*").eq("id", params.id).maybeSingle();
   if (!o) notFound();
 
-  const [{ data: partes }, { data: mensajes }] = await Promise.all([
+  const [{ data: partes }, { data: mensajes }, { data: resenas }] = await Promise.all([
     supabase.rpc("contacto_pedido", { p_order: o.id }),
     supabase.from("messages").select("id, autor_id, texto, created_at").eq("order_id", o.id).order("created_at"),
+    supabase.from("reviews").select("autor_business_id, puntajes, promedio, comentario, publicada").eq("order_id", o.id),
   ]);
+  const miResena = resenas?.find((r) => r.autor_business_id === negocio.id);
+  const suResena = resenas?.find((r) => r.autor_business_id !== negocio.id);
   const soyComprador = o.comprador_id === negocio.id;
   const lista = (partes ?? []) as Parte[];
   const otra = lista.find((p) => p.rol === (soyComprador ? "proveedor" : "comprador"));
@@ -40,7 +45,8 @@ export default async function Pedido({ params, searchParams }: { params: { id: s
             Hay acuerdo. {soyComprador ? `Aceptaste la oferta de ${otra?.negocio ?? "el proveedor"}` : `${otra?.negocio ?? "El cliente"} aceptó tu oferta`}. Coordiná la entrega con los datos de abajo.
           </Aviso>
         )}
-        {searchParams.recibido && <Aviso tipo="ok">Marcaste el pedido como recibido.</Aviso>}
+        {searchParams.recibido && <Aviso tipo="ok">Marcaste el pedido como recibido. Ya podés calificar al proveedor.</Aviso>}
+        {searchParams.calificado && <Aviso tipo="ok">Guardamos tu calificación. Se publica cuando la otra parte también califique, o en 7 días.</Aviso>}
         {searchParams.error && <Aviso>{searchParams.error}</Aviso>}
 
         <section className="tarjeta flex flex-col gap-3">
@@ -81,6 +87,45 @@ export default async function Pedido({ params, searchParams }: { params: { id: s
             <p className="text-sm text-piedra">No pudimos cargar los datos de contacto.</p>
           )}
         </section>
+
+        {entregado && (
+          <section id="calificar" className="tarjeta flex flex-col gap-4">
+            <h2 className="seccion">{soyComprador ? "Calificá al proveedor" : "Calificá al cliente"}</h2>
+            {miResena ? (
+              <div className="flex flex-col gap-1 text-sm">
+                <p>Tu calificación: <span className="num font-bold">{String(miResena.promedio).replace(".", ",")} ★</span></p>
+                {miResena.comentario && <p className="text-piedra">&ldquo;{miResena.comentario}&rdquo;</p>}
+                {!miResena.publicada && <p className="ayuda">Se publica cuando la otra parte también califique, o en 7 días.</p>}
+              </div>
+            ) : (
+              <form action={calificar.bind(null, o.id)} className="flex flex-col gap-4">
+                {(soyComprador ? CRITERIOS_AL_PROVEEDOR : CRITERIOS_AL_CLIENTE).map((c) => (
+                  <fieldset key={c.k}>
+                    <legend className="etiqueta">{c.t}</legend>
+                    <Chips name={c.k} opciones={[1, 2, 3, 4, 5].map((n) => ({ v: String(n), t: `${n} ★` }))} />
+                  </fieldset>
+                ))}
+                <div>
+                  <label className="etiqueta" htmlFor="comentario">Comentario (opcional)</label>
+                  <textarea id="comentario" name="comentario" rows={3} className="campo py-3" placeholder="Llegó a horario y la mercadería en buen estado." />
+                </div>
+                <p className="text-[13px] text-piedra">La otra parte no ve tu calificación hasta que califique o pasen 7 días.</p>
+                <Enviar>Enviar calificación</Enviar>
+              </form>
+            )}
+            {suResena && (
+              <div className="flex flex-col gap-1.5 border-t border-arena pt-3 text-sm">
+                <p className="font-bold">{soyComprador ? "Cómo te calificó el proveedor" : "Cómo te calificó el cliente"}: <span className="num">{String(suResena.promedio).replace(".", ",")} ★</span></p>
+                <ul className="flex flex-col gap-0.5 text-piedra">
+                  {Object.entries(suResena.puntajes as Record<string, number>).map(([k, v]) => (
+                    <li key={k} className="flex justify-between"><span>{ETIQUETAS[k] ?? k}</span><span className="num">{v}</span></li>
+                  ))}
+                </ul>
+                {suResena.comentario && <p>&ldquo;{suResena.comentario}&rdquo;</p>}
+              </div>
+            )}
+          </section>
+        )}
 
         <section id="chat" className="flex flex-col gap-3">
           <h2 className="seccion">Mensajes del pedido</h2>
