@@ -16,7 +16,7 @@ Web app mobile-first (Next.js 14 + Supabase) con la identidad del manual v1.0: V
 
 ## Puesta en marcha
 
-1. Base de datos: correr en orden `db/001_esquema_inicial.sql` , `db/002_pedidos_y_contacto.sql` y `db/003_calificaciones.sql` en el SQL Editor de Supabase.
+1. Base de datos: correr en orden `db/001_esquema_inicial.sql` , `db/002_pedidos_y_contacto.sql` , `db/003_calificaciones.sql`, `db/004_chat_en_vivo.sql` y `db/005_aviso_calificacion.sql` en el SQL Editor de Supabase.
 2. Copiar `.env.example` a `.env.local` y completar la clave publishable.
 3. `npm install` y `npm run dev`.
 
